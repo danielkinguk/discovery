@@ -278,11 +278,14 @@ Function:
 
 Minimum Discoverable Information (MDI):
 : The minimum amount of information an entity needs to provide to become
-  discoverable.
+  discoverable. This must include the Minimum Viable Dataset (q.v.) and the
+  Discovery Information (q.v.).
 
 Minimum Viable Dataset (MVD):
 : The data that must be provided to the discovery mechanism to enable it to return 
-  indications of Discovered Entities.
+  indications of Discovered Entities. The MVD is part of the Minimum Discoverable
+  Information (q.v.) and is likely returned to the client as part of the
+  Discovery Information (q.v.).
 
 Named Entity:
 : An entity that is identified by a stable name within a naming system.
