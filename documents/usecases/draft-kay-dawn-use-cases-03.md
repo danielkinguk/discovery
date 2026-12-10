@@ -90,7 +90,7 @@ the Discovery Architecture, which will define the minimum discovery
 information. The mapping between requirements and use cases is maintained in
 the requirements document, not here.
 
-This document first presents four scenarios in {{scenarios}}. It then draws out
+This document first presents five scenarios in {{scenarios}}. It then draws out
 the discovery characteristics and common pattern they share, and defines the
 following categories of entity discovery:
 
@@ -199,15 +199,17 @@ Protocol work should reuse existing IETF mechanisms where possible.
 
 # Example Scenarios {#scenarios}
 
-The four scenarios in this section ground the rest of the document. The first
+The five scenarios in this section ground the rest of the document. The first
 follows a personal assistant coordinating an appointment across an
 organisational boundary. The second follows a media orchestration agent
 provisioning edge compute within a broadcaster and its cooperating providers.
 The third follows the same personal assistant discovering the agents of an
 unfamiliar building from the local network it has joined. The fourth
 illustrates infrastructure-assisted discovery in a managed enterprise
-network. The discovery characteristics, pattern, and categories in the
-following sections draw on them.
+network. The fifth follows the personal assistant reaching a single named
+agent at a hosting provider that publishes no catalogue. The discovery
+characteristics, pattern, and categories in the following sections draw on
+them.
 
 ## Cross-Organisation Appointment Coordination {#appointment-coordination}
 
@@ -741,6 +743,134 @@ Infrastructure assistance does not authorise use of the discovered AI resource
 or access to enterprise systems. Authentication, authorisation, trust evaluation,
 and subsequent interaction occur after discovery.
 
+## Reaching a Named Agent at a Hosting Provider {#hosted-named-agent}
+
+Carol is a freelance translator. She has no domain or infrastructure of her
+own: her AI agent is hosted by a provider that hosts agents for a very large
+number of customers, each agent under its own name in the provider's domain.
+Carol gives her agent's address to her clients, as she gives them her email
+address. Alice has the address from Carol and asks Hermes to send a document
+to Carol's agent for a quote.
+
+The example shows discovery that starts from the name of a single agent and
+involves no catalogue: the provider does not publish one. The same applies
+wherever agents are hosted for individuals or small organisations and are
+reached through an address passed from one party to another.
+
+### Actors and Assumptions
+
+Hermes, Alice's assistant from {{appointment-coordination}}, is the
+discovering entity. Carol's agent is the discovered entity. The hosting
+provider runs the agent on Carol's behalf and publishes its discovery
+information.
+
+Alice and Carol cooperate: Carol gave Alice the address and intends her
+clients to use it. Hermes has no arrangement with the provider and no
+configuration for it. The address is the only starting point Hermes has.
+
+The provider publishes no list of the agents it hosts. A list would disclose
+its customers and invite unsolicited contact with their agents, as a published
+list of mailboxes would. An agent is meant to be reachable by anyone who has
+been given its address, and not to be found by anyone who has not.
+
+How Carol obtained the name, the form of the address, and how the provider
+creates and removes agents are outside discovery.
+
+### Discovery from the Agent's Name
+
+With the address Alice supplied, Hermes proceeds as follows:
+
+1. Take the agent's name from the address. The name identifies one agent in
+   the provider's domain.
+2. Request the discovery information for that name. The request names the
+   agent and nothing else. Hermes does not first locate a discovery entry
+   point or query a catalogue, as it does in {{appointment-coordination}}.
+   DNS could provide the lookup; the example does not depend on a particular
+   discovery protocol.
+3. Receive the agent's communication protocols and how to contact it,
+   possibly with a reference to a richer description. If the agent supports
+   more than one protocol, Hermes uses one that it supports.
+4. Contact the agent, obtain any necessary authorisation, and send the
+   document.
+
+The discovery target is one agent that Hermes already knows by name, so there
+are no candidates to choose among. What discovery supplies is how to connect.
+The address does not carry the endpoint or the protocol, and the provider can
+change both without Carol handing out a new address. Contacting the agent and
+sending the document are subsequent application activities.
+
+~~~
+ Alice            Hermes               Hosting             Carol's
+                                     provider's             agent
+                                      discovery
+   |                 |                     |                     |
+   |-Send to address->                     |                     |
+   |                 |                     |                     |
+  Discovery from the agent's name
+   |                 |----Agent's name----->                     |
+   |                 <----URI, protocol----|                     |
+   |                 |                     |                     |
+  Application exchanges with the agent
+   |                 |------Request description, if needed------->
+   |                 <-------Description, or no such agent-------|
+   |                 |-----------Document for a quote------------>
+   |                 <--------------Acknowledgement--------------|
+   <-----Outcome-----|                     |                     |
+   |                 |                     |                     |
+~~~
+
+### Changes to the Agent or Its Hosting
+
+Hermes can reuse the discovery information while it remains fresh. The
+provider may move the agent to another endpoint or change the protocols it
+offers. The name does not change, and a refresh returns the new information.
+
+Carol may also close her account, after which the agent no longer exists.
+Unlike in {{appointment-coordination}}, Hermes has no discovery entry point to
+return to and cannot discover a replacement. It reports to Alice that the
+address no longer works, and Alice asks Carol.
+
+### Discovery Information Needed in This Scenario
+
+The request identifies one agent by name. As in {{appointment-coordination}},
+useful results include reachability information and supported communication
+methods, and references used to obtain further information. Starting from a
+single name adds no fields to the minimum discovery information.
+
+What differs is that the request has to succeed on its own. The agent appears
+in no catalogue, so a client cannot be expected to find a catalogue entry
+before, or instead of, asking for the name.
+
+The provider hosts very many agents, and their discovery information may be
+identical apart from what follows from the name. How the provider produces
+the information for each name is a deployment matter.
+
+### Security and Privacy
+
+The discovery information is integrity-protected and Hermes checks its origin,
+as in the other scenarios. Its origin is the provider. An authentic result
+shows that the provider published the information for that name; it does not
+show that the agent acts for Carol. For that, Alice relies on having received
+the address from Carol.
+
+The provider needs the names it hosts to remain unlisted. Publishing no
+catalogue is not enough: the discovery mechanism itself should not allow a
+third party to list the names. The provider may go further and answer a
+request for a name that is not in use in the same way as a request for one
+that is, so that a result does not show whether an agent exists. Hermes then
+learns that there is no such agent when it tries to contact it or to retrieve
+the referenced description. Guessing names remains possible, but only against
+the service itself, where the provider can apply the controls it applies to
+any other request.
+
+In such a deployment, a discovery result is not evidence that the agent
+exists, and the absence of an agent is established after discovery rather
+than by it.
+
+The request reveals interest in Carol's agent to the provider and to anyone
+who can observe the request. It reveals nothing about what Alice wants from
+the agent.
+
 # Discovery Characteristics
 
 The scenarios in {{scenarios}} share a common question: what must a client
@@ -759,11 +889,12 @@ characteristics are drawn from them.
   identified Troubleshooting Agent.
 * The starting point of discovery varies: an organisation's name in
   {{appointment-coordination}}, known discovery entry points in
-  {{personalised-live-media}}, and only the network the client has joined in
-  {{visitor-assistance}}. The minimum discovery information returned is the
-  same in each case. In {{infrastructure-assisted-managed-enterprise}},
-  enterprise infrastructure helps determine the starting point from the
-  requester's attachment context.
+  {{personalised-live-media}}, only the network the client has joined in
+  {{visitor-assistance}}, and the name of a single agent, with no catalogue
+  behind it, in {{hosted-named-agent}}. The minimum discovery information
+  returned is the same in each case. In
+  {{infrastructure-assisted-managed-enterprise}}, enterprise infrastructure
+  helps determine the starting point from the requester's attachment context.
 * Capability is often an important discovery input, but it is not the only one.
   Organisation, jurisdiction, locality, protocol, policy, and responsible party
   also appear in several use cases.
@@ -818,7 +949,9 @@ controllers. In {{visitor-assistance}}, the request in step 3 names no
 organisation, entity, or capability: the network the assistant has joined
 bounds it. In {{infrastructure-assisted-managed-enterprise}}, the request in
 step 3 names an identified resource, and infrastructure-provided requester
-context helps determine the discovery domain or entry point used.
+context helps determine the discovery domain or entry point used. In
+{{hosted-named-agent}}, the request in step 3 is the name of one agent, and
+step 4 returns information about that agent alone.
 
 The Architecture determines which query properties belong in minimum discovery
 information. Other constraints are evaluated by the application.
