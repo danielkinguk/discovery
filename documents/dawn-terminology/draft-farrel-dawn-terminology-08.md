@@ -93,28 +93,17 @@ Discovery of Agents With Names (DAWN).
 {: #sec-scope}
 ## Discovery Scope
 
-[Editor's Note: This section probably belongs in an Architecture document and not here.]
+It may help the reader if they understand the broader discovery ecosystem. 
+Information must be registered to the discovery system, may be managed and 
+updated, can then be discovered by other AI agents. Additional detailed 
+information may be exchanged following initial discovery, and this part
+of the process may also include negotiation of capabilities.
 
-It will be helpful to understand the broader discovery ecosystem. Information must 
-be registered to the discovery system, may be managed and updated, can then be 
-discovered by other AI agents. But the discoverable information must be balanced as
-a compromise between too much detail which will overload the discovery process or
-be duplicative and thus cause maintenance issues, and too little information which
-would make discovery suboptimal.
-
-Additional detailed information may be exchanged following initial discovery,
-and this part of the process may also include negotiation of capabilities.
-
-In the end, this means that the "discovery ecosystem" can be broken down into at least the
-following functions:
-
-- Registration and management of an entity to be discovered.
-- Search based on a formalised encoding of search criteria.
-- Discovery lookup based on a minimum viable dataset (protocol, identifying properties) with return of a set of minimum discoverable information (including reachability).
-- Reading of additional information.
-- Capability exchange and negotiation.
-
-From an implementation perspective, some of these functional components might be included within the same module, and it is possible that some elements might be achieved using the same protocols. However, for the sake of this document and the DAWN work, only the discovery lookup is in scope.
+This "discovery ecosystem" can be broken down into many component functions
+as described in {{?I-D.farrel-dawn-discovery-ecosystem}}, but for the sake of
+this document and the DAWN work, the only function in scope is "discovery lookup"
+based on a minimum viable dataset (protocol, identifying properties) with return
+of a set of minimum discoverable information (including reachability).
 
 {: #sec-terms}
 # Terminology
