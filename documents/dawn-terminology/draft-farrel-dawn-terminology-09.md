@@ -100,7 +100,7 @@ information may be exchanged following initial discovery, and this part
 of the process may also include negotiation of capabilities.
 
 This "discovery ecosystem" can be broken down into many component functions
-as described in {{?draft-farrel-dawn-discovery-ecosystem}}, but for the sake of
+as described in {{?I-D.farrel-dawn-discovery-context}}, but for the sake of
 this document and the DAWN work, the only function in scope is "discovery lookup"
 based on a minimum viable dataset (protocol, identifying properties) with return
 of a set of minimum discoverable information (including reachability).
