@@ -90,7 +90,7 @@ the Discovery Architecture, which will define the minimum discovery
 information. The mapping between requirements and use cases is maintained in
 the requirements document, not here.
 
-This document first presents four scenarios in {{scenarios}}. It then draws out
+This document first presents five scenarios in {{scenarios}}. It then draws out
 the discovery characteristics and common pattern they share, and defines the
 following categories of entity discovery:
 
@@ -199,15 +199,18 @@ Protocol work should reuse existing IETF mechanisms where possible.
 
 # Example Scenarios {#scenarios}
 
-The four scenarios in this section ground the rest of the document. The first
+The five scenarios in this section ground the rest of the document. The first
 follows a personal assistant coordinating an appointment across an
 organisational boundary. The second follows a media orchestration agent
 provisioning edge compute within a broadcaster and its cooperating providers.
 The third follows the same personal assistant discovering the agents of an
 unfamiliar building from the local network it has joined. The fourth
 illustrates infrastructure-assisted discovery in a managed enterprise
-network. The discovery characteristics, pattern, and categories in the
-following sections draw on them.
+network. The fifth shows a personal assistant discovering a local-service
+business's authoritative booking agent through delegation from the business's
+own domain to a multi-tenant hosted platform, and rediscovering it after a
+platform migration. The discovery characteristics, pattern, and categories in
+the following sections draw on them.
 
 ## Cross-Organisation Appointment Coordination {#appointment-coordination}
 
@@ -741,6 +744,148 @@ Infrastructure assistance does not authorise use of the discovered AI resource
 or access to enterprise systems. Authentication, authorisation, trust evaluation,
 and subsequent interaction occur after discovery.
 
+## Delegated Booking Agent Discovery for a Local-Service Business {#delegated-service-booking}
+
+Alice wants to book a private session at Cedarwood Studio, an independent
+local-service business whose domain name (`cedarwood.example`) she already
+knows. Cedarwood Studio does not operate its own booking infrastructure;
+instead, it delegates its booking agent to a multi-tenant hosted platform
+(`bookings.platform.example`). Months later, Cedarwood Studio migrates its
+booking service to a different hosted platform
+(`reserve.otherplatform.example`) while keeping its own domain name.
+
+The example illustrates discovery that starts from a business's own domain
+name and crosses an administrative delegation boundary to a multi-tenant
+hosted platform, then handles platform migration without changing the
+business's public identity.
+
+### Actors and Assumptions
+
+Hermes, Alice's assistant from {{appointment-coordination}}, is the
+discovering entity. Alice provides Cedarwood Studio's domain name
+(`cedarwood.example`) and asks Hermes to book a session. Hermes does not
+search a marketplace or rank competing businesses; discovery is scoped to
+the named business. Alice is an existing customer of Cedarwood Studio,
+which gave her its domain name and intends its customers' assistants to
+use it for booking. The example relies on that relationship and on the
+studio's arrangement with its platform.
+
+Cedarwood Studio controls `cedarwood.example` and has an established
+administrative relationship with a multi-tenant booking platform
+(`bookings.platform.example`) that operates booking agents on behalf of
+many local businesses. Cedarwood Studio publishes discovery delegation
+information under `cedarwood.example` pointing to its tenant-scoped
+booking agent at the hosted platform.
+
+Hermes has no prior relationship with the hosted platform and does not
+know in advance which platform currently represents Cedarwood Studio.
+
+### Initial Discovery via Domain Delegation
+
+With `cedarwood.example` and the service-booking capability as inputs,
+Hermes proceeds as follows:
+
+1. Query the discovery entry point for `cedarwood.example` for a
+   service-booking agent. DNS or a well-known entry point under
+   `cedarwood.example` could provide the bootstrap; the example does not
+   depend on a particular discovery protocol.
+2. Receive a delegation reference from `cedarwood.example` identifying
+   `bookings.platform.example` as the currently authorised host for
+   Cedarwood Studio's booking agent, along with the tenant-scoped
+   reference needed to resolve it.
+3. Follow the reference to `bookings.platform.example` and obtain the
+   minimum discovery information for Cedarwood Studio's booking agent, for
+   example its entity identifier, reachability information, supported
+   communication protocols, and optional reference to a richer capability
+   description.
+4. Proceed to subsequent application exchanges with Cedarwood Studio's
+   booking agent (such as checking live availability, placing a hold, or
+   confirming a booking), which are outside discovery.
+
+~~~
+ Alice            Hermes         cedarwood.example    bookings.platform
+                                                          .example
+   |                 |                    |                    |
+   |--Book session-->|                    |                    |
+   |                 |                    |                    |
+  Discovery starting from the business domain
+   |                 |--Booking agent?--->|                    |
+   |                 |<-Delegation ref----|                    |
+   |                 |                    |                    |
+   |                 |----------Resolve tenant ref------------->
+   |                 |<--Entity ID, URI, protocol, desc ref----|
+   |                 |                    |                    |
+  Application exchange (outside discovery)
+   |                 |-------Check slots / book session-------->
+   |                 |<-----------Booking outcome--------------|
+   |<----Outcome-----|                    |                    |
+   |                 |                    |                    |
+~~~
+
+### Platform Migration and Reconnection
+
+Hermes may cache the minimum discovery information for Cedarwood Studio's
+booking agent for subsequent interactions, such as rescheduling or booking
+a follow-up session.
+
+Later, Cedarwood Studio ends its relationship with
+`bookings.platform.example` and migrates to
+`reserve.otherplatform.example` (or begins self-hosting its booking
+agent). Cedarwood Studio updates the delegation published under
+`cedarwood.example` to point to the new host.
+
+When Alice asks Hermes to book another session, Hermes checks the
+freshness of its cached discovery information. If the cached record has
+expired, or if contacting the previously cached endpoint fails or
+indicates that it no longer serves `cedarwood.example`, Hermes repeats
+discovery starting from `cedarwood.example` and obtains the new
+authoritative endpoint at `reserve.otherplatform.example`. Once cached
+records expire, clients that repeat discovery reach the new host. Finding
+the new agent does not establish that it holds bookings made through the
+former platform. Alice does not need to learn a new business name or
+platform address.
+
+### Discovery Information Needed in This Scenario
+
+The initial request identifies the business's domain (`cedarwood.example`)
+and a service-booking capability. As in {{appointment-coordination}},
+useful results include:
+
+* the entity's name, type, and service or capability identifier;
+* reachability information and supported communication methods;
+* indirection references used to follow delegation from the business's
+  domain to the hosted platform; and
+* publishing or responsible-party metadata sufficient to associate the
+  hosted endpoint with `cedarwood.example`.
+
+Following a delegation reference adds no application fields to the
+minimum discovery information. Live slot availability, pricing, holds,
+deposits, cancellation terms, and booking references are application
+state exchanged after discovery.
+
+### Security and Privacy
+
+Delegation from `cedarwood.example` to `bookings.platform.example` must
+be integrity-protected, and its origin verified, so that an unauthorised
+third-party aggregator cannot claim to be Cedarwood Studio's authoritative
+booking agent. When Cedarwood Studio migrates to
+`reserve.otherplatform.example`, freshness and origin checks limit how
+long the former platform can continue to be accepted as authorised for
+`cedarwood.example` to the remaining lifetime of cached records.
+
+An authentic delegation shows which endpoint Cedarwood Studio has
+designated for booking discovery, but does not by itself authorise
+payment or disclose Alice's personal details; those remain subject to
+subsequent application-layer authorisation.
+
+Because `bookings.platform.example` is a multi-tenant host, resolving the
+delegated reference for `cedarwood.example` should return only the
+discovery information scoped to Cedarwood Studio and should not allow a
+client to enumerate other businesses hosted on the same platform. As in
+{{appointment-coordination}}, the discovery query itself may reveal
+Alice's interest in `cedarwood.example` to observers along the lookup
+path.
+
 # Discovery Characteristics
 
 The scenarios in {{scenarios}} share a common question: what must a client
@@ -759,20 +904,22 @@ characteristics are drawn from them.
   identified Troubleshooting Agent.
 * The starting point of discovery varies: an organisation's name in
   {{appointment-coordination}}, known discovery entry points in
-  {{personalised-live-media}}, and only the network the client has joined in
-  {{visitor-assistance}}. The minimum discovery information returned is the
-  same in each case. In {{infrastructure-assisted-managed-enterprise}},
-  enterprise infrastructure helps determine the starting point from the
-  requester's attachment context.
+  {{personalised-live-media}}, only the network the client has joined in
+  {{visitor-assistance}}, and a business's domain name delegating to a
+  multi-tenant hosted platform in {{delegated-service-booking}}. The minimum
+  discovery information returned is the same in each case. In
+  {{infrastructure-assisted-managed-enterprise}}, enterprise infrastructure
+  helps determine the starting point from the requester's attachment context.
 * Capability is often an important discovery input, but it is not the only one.
   Organisation, jurisdiction, locality, protocol, policy, and responsible party
   also appear in several use cases.
 * The minimum discovery information may change over time. Freshness and caching
   therefore matter even when detailed runtime properties are obtained later
   through application interaction. The scenarios reuse cached discovery
-  information and refresh it when it has expired or changed, while calendar
-  contents, table availability, and site capacity are obtained from the
-  services themselves.
+  information and refresh it when it has expired or changed (including when a
+  business changes hosted platforms in {{delegated-service-booking}}), while
+  calendar contents, table availability, slot availability, and site capacity
+  are obtained from the services themselves.
 * Discovery may need to account for entities that are dynamic, mobile, or
   available only in a particular context. Agents are advertised and
   withdrawn during a visit in {{visitor-assistance}}; the engineer and the
@@ -818,7 +965,11 @@ controllers. In {{visitor-assistance}}, the request in step 3 names no
 organisation, entity, or capability: the network the assistant has joined
 bounds it. In {{infrastructure-assisted-managed-enterprise}}, the request in
 step 3 names an identified resource, and infrastructure-provided requester
-context helps determine the discovery domain or entry point used.
+context helps determine the discovery domain or entry point used. In
+{{delegated-service-booking}}, the request in step 3 starts with a business's
+domain name and service-booking capability, follows a delegation reference to
+the currently authorised multi-tenant platform, and receives tenant-scoped
+information in step 4.
 
 The Architecture determines which query properties belong in minimum discovery
 information. Other constraints are evaluated by the application.
