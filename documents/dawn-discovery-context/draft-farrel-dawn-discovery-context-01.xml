@@ -15,7 +15,7 @@
 <!ENTITY I-D.farrel-dawn-terminology SYSTEM "http://xml2rfc.ietf.org/public/rfc/bibxml3/reference.I-D.farrel-dawn-terminology.xml">
 ]>             
 
-<rfc category="info" submissionType="IETF" docName="draft-farrel-dawn-discovery-context-00" ipr="trust200902">
+<rfc category="info" submissionType="IETF" docName="draft-farrel-dawn-discovery-context-01" ipr="trust200902">
 
   <front>
     <title abbrev="AI Discovery Context">AI Resource Discovery in Context</title>
