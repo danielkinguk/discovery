@@ -19,7 +19,7 @@
 
   <front>
     <title abbrev="AI Discovery Context">AI Resource Discovery in Context</title>
-    <seriesInfo name="Internet-Draft" value="draft-farrel-dawn-discovery-context-00"/>
+    <seriesInfo name="Internet-Draft" value="draft-farrel-dawn-discovery-context-01"/>
 
     <author initials="A." surname="Farrel" fullname="Adrian Farrel">
       <organization>Old Dog Consulting</organization>
@@ -314,7 +314,7 @@
        </artwork>
      </figure>
 
-     <t>The sequence of events in the discovery ecosystem, shown in {{fig-flow}} is as follows:
+     <t>The sequence of events in the discovery ecosystem, shown in {{fig-flow}} is as follows:</t>
 
      <ul>
        <li>
@@ -564,8 +564,6 @@
    </section>
 
   </middle>
-
-  <back>
 
   <back>                                             
                                                      
