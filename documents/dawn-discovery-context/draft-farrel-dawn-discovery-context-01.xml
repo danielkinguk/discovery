@@ -253,12 +253,18 @@
             to allow negotiation of behaviors.</t>
        </li>
      </ul>
+     <t>These lifecycle steps may be significantly compressed if discovery is limited to a local domain. In this case, 
+        it is still necessary to assign an identity to an agent or agent resource that is to be discovered, but there 
+        is no catalog and so no need for information to be published about the agent or agent resource to be discovered,
+        no advertisement or discovery of the location of an agent catalog, and the discovery lookup is based on a local
+        broadcast enquiry to which agents may respond if they are available and match the enquiry parameters.</t>
+
    </section>
 
    <section anchor="sec-flow">
      <name>Flow of Control</name>
      <t><xref target="fig-flow"/> presents the flow of control for the component functions of
-        the discovery ecosystem that are described in <xref target="sec-lifecycle"/>. A brief
+        the discovery ecosystem that are described in <xref target="sec-lifecycle"/>. A briefLike
         explanation is provided after the figure.</t>
 
      <figure anchor="fig-flow">
@@ -396,6 +402,47 @@
        </artwork>
      </figure>
        
+     <section anchor="sec-local">
+       <name>Local Lookup</name>
+
+       <t>In the case of local lookup, limited to the scope of a local network, discovery may be achieved using
+          just a broadcast query which is responded to be any available agent that matches the request criteria. 
+          The flow of control shown in <xref target="fig-flow2" /> can be modified to that shown in <xref target="fig-flow3" />.</t>
+
+       <figure anchor="fig-flow3">
+         <name>Local Discovery Flow of Events</name>
+           <artwork name="" type="" align="left" alt="">
+             <![CDATA[
++------------+                                           +----------+
+|Discovering |                                           |Discovered|
+|   entity   |                                           |  entity  |
+|(user/agent)|                                           | (agent)  |
++-----+------+                                           +-----+----+
+      |                                                        |
+      | 1. Broadcast request to find agent by name             |
+      |----------------------------------------->......        |
+      |                                                        |
+      | 2. Agent response                                      |
+      |<-------------------------------------------------------|
+      |                                                        |
+      | 3. Connect: authenticate, authorise,                   |
+      |    negotiate capabilities, session                     |
+      |------------------------------------------------------->|
+      |                                                        |
+      | 4. Communicate (native agent protocol)                 |
+      |<------------------------------------------------------>|
+      |                                                        |
+
+  1-2  DAWN local discovery: resolve the agent name to
+       get its network location and MDI.
+  3    Direct connection using the location and MDI from step 6.
+  4    Communication over the agent's native protocol.       
+           ]]>
+         </artwork>
+       </figure>
+
+     </section>
+
    </section>
 
    <section anchor="sec-information">
