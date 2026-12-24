@@ -254,7 +254,7 @@
              interaction. In the context of DAWN, the discovery process is about
              how a client can discover public properties of AI agents or AI resources
              to facilitate subsequent interactions such as selection, invocation, or
-             communication. Specifically, this not does include open-ended searches, semantic
+             communication. Specifically, this does not include open-ended searches, semantic
              matching ranking, or selection of an AI resource based on capabilities or
              user intent.</t>
         </dd>
@@ -265,7 +265,7 @@
              and desirable. This should be considered in terms of the Minimum
              Discoverable Information (q.v.) of which Discovery Information is a
              subset, and compared with the broader set of information that may be
-             exchanged during in direct agent-to-agent communication.</t>
+             exchanged during direct agent-to-agent communication.</t>
         </dd>
         <dt>Discovery Mechanism:</dt>
         <dd>
@@ -374,7 +374,7 @@
     <section anchor="other-terms">
       <name>Other Terms</name>
 
-      <t>This apendix lists a few additional terms that have been used in discussions but which are not
+      <t>This appendix lists a few additional terms that have been used in discussions but which are not
          in scope for the work of the DAWN working group. These definitions are not normative and are presented only 
          for context.</t>
 
